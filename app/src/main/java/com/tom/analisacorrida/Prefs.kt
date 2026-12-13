@@ -5,33 +5,79 @@ import android.content.Context
 object Prefs {
     private const val NOME = "analisa_corrida"
 
+    private fun sp(ctx: Context) = ctx.getSharedPreferences(NOME, Context.MODE_PRIVATE)
+
     fun config(ctx: Context): Config {
-        val p = ctx.getSharedPreferences(NOME, Context.MODE_PRIVATE)
+        val p = sp(ctx)
         val d = Config()
+        // v1 guardava Float; v2 guarda String
+        fun dbl(k: String, padrao: Double): Double = when (val v = p.all[k]) {
+            is String -> v.toDoubleOrNull() ?: padrao
+            is Float -> v.toDouble()
+            else -> padrao
+        }
         return Config(
-            kmPorLitro = p.getFloat("kmPorLitro", d.kmPorLitro.toFloat()).toDouble(),
-            precoCombustivel = p.getFloat("precoCombustivel", d.precoCombustivel.toFloat()).toDouble(),
-            minRsKm = p.getFloat("minRsKm", d.minRsKm.toFloat()).toDouble(),
-            minRsHora = p.getFloat("minRsHora", d.minRsHora.toFloat()).toDouble(),
-            minLucro = p.getFloat("minLucro", d.minLucro.toFloat()).toDouble(),
-            maxBuscaKm = p.getFloat("maxBuscaKm", d.maxBuscaKm.toFloat()).toDouble()
+            kmPorLitro = dbl("kmPorLitro", d.kmPorLitro),
+            precoCombustivel = dbl("precoCombustivel", d.precoCombustivel),
+            minRsKm = dbl("minRsKm", d.minRsKm),
+            minRsHora = dbl("minRsHora", d.minRsHora),
+            minLucro = dbl("minLucro", d.minLucro),
+            maxBuscaKm = dbl("maxBuscaKm", d.maxBuscaKm),
+            destinoAtivo = p.getBoolean("destinoAtivo", false),
+            destinoNome = p.getString("destinoNome", "") ?: "",
+            destinoLat = dbl("destinoLat", 0.0),
+            destinoLng = dbl("destinoLng", 0.0),
+            raioDestinoKm = dbl("raioDestinoKm", d.raioDestinoKm)
         )
     }
 
     fun salvar(ctx: Context, c: Config) {
-        ctx.getSharedPreferences(NOME, Context.MODE_PRIVATE).edit()
-            .putFloat("kmPorLitro", c.kmPorLitro.toFloat())
-            .putFloat("precoCombustivel", c.precoCombustivel.toFloat())
-            .putFloat("minRsKm", c.minRsKm.toFloat())
-            .putFloat("minRsHora", c.minRsHora.toFloat())
-            .putFloat("minLucro", c.minLucro.toFloat())
-            .putFloat("maxBuscaKm", c.maxBuscaKm.toFloat())
+        sp(ctx).edit()
+            .remove("kmPorLitro").remove("precoCombustivel").remove("minRsKm")
+            .remove("minRsHora").remove("minLucro").remove("maxBuscaKm")
+            .apply()
+        sp(ctx).edit()
+            .putString("kmPorLitro", c.kmPorLitro.toString())
+            .putString("precoCombustivel", c.precoCombustivel.toString())
+            .putString("minRsKm", c.minRsKm.toString())
+            .putString("minRsHora", c.minRsHora.toString())
+            .putString("minLucro", c.minLucro.toString())
+            .putString("maxBuscaKm", c.maxBuscaKm.toString())
+            .putBoolean("destinoAtivo", c.destinoAtivo)
+            .putString("destinoNome", c.destinoNome)
+            .putString("destinoLat", c.destinoLat.toString())
+            .putString("destinoLng", c.destinoLng.toString())
+            .putString("raioDestinoKm", c.raioDestinoKm.toString())
+            .apply()
+    }
+
+    fun salvarDestino(ctx: Context, nome: String, lat: Double, lng: Double) {
+        sp(ctx).edit()
+            .putString("destinoNome", nome)
+            .putString("destinoLat", lat.toString())
+            .putString("destinoLng", lng.toString())
+            .putBoolean("destinoAtivo", true)
+            .apply()
+    }
+
+    fun bairros(ctx: Context): Bairros {
+        val p = sp(ctx)
+        return Bairros(
+            p.getStringSet("preferidos", emptySet())?.toSet() ?: emptySet(),
+            p.getStringSet("evitar", emptySet())?.toSet() ?: emptySet()
+        )
+    }
+
+    fun salvarBairros(ctx: Context, b: Bairros) {
+        sp(ctx).edit()
+            .putStringSet("preferidos", HashSet(b.preferidos))
+            .putStringSet("evitar", HashSet(b.evitar))
             .apply()
     }
 
     /** Guarda o último texto lido com "R$", para diagnóstico. */
     fun salvarDiagnostico(ctx: Context, texto: String, resultado: String) {
-        ctx.getSharedPreferences(NOME, Context.MODE_PRIVATE).edit()
+        sp(ctx).edit()
             .putString("diag_texto", texto.take(4000))
             .putString("diag_resultado", resultado)
             .putLong("diag_hora", System.currentTimeMillis())
@@ -39,7 +85,7 @@ object Prefs {
     }
 
     fun diagnostico(ctx: Context): Triple<String, String, Long> {
-        val p = ctx.getSharedPreferences(NOME, Context.MODE_PRIVATE)
+        val p = sp(ctx)
         return Triple(
             p.getString("diag_texto", "") ?: "",
             p.getString("diag_resultado", "") ?: "",
