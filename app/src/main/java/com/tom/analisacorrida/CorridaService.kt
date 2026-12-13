@@ -35,6 +35,7 @@ class CorridaService : AccessibilityService() {
         private const val ATRASO_ESCONDER_MS = 1500L
         private const val TEMPO_MAX_NA_TELA_MS = 25_000L
         private const val MAX_NOS = 900
+        private val reKm = Regex("""\d\s*km\b""", RegexOption.IGNORE_CASE)
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -111,6 +112,9 @@ class CorridaService : AccessibilityService() {
                     "embarque=${it.origemBairro ?: "?"} destino=${it.destinoBairro ?: "?"} [${it.destinoTexto ?: "sem endereço"}]"
             } ?: "não reconheci uma oferta"
             Prefs.salvarDiagnostico(this, textos.joinToString("\n"), resultado)
+            if (oferta != null || textos.any { reKm.containsMatchIn(it) }) {
+                Prefs.salvarDiagnosticoOferta(this, textos.joinToString("\n"), resultado)
+            }
         }
 
         if (oferta == null) {
