@@ -84,6 +84,24 @@ object Prefs {
             .apply()
     }
 
+    /** Guarda a última tela que parecia oferta (tinha R$ e km); a tela inicial não apaga. */
+    fun salvarDiagnosticoOferta(ctx: Context, texto: String, resultado: String) {
+        sp(ctx).edit()
+            .putString("diag_of_texto", texto.take(4000))
+            .putString("diag_of_resultado", resultado)
+            .putLong("diag_of_hora", System.currentTimeMillis())
+            .apply()
+    }
+
+    fun diagnosticoOferta(ctx: Context): Triple<String, String, Long> {
+        val p = sp(ctx)
+        return Triple(
+            p.getString("diag_of_texto", "") ?: "",
+            p.getString("diag_of_resultado", "") ?: "",
+            p.getLong("diag_of_hora", 0L)
+        )
+    }
+
     fun diagnostico(ctx: Context): Triple<String, String, Long> {
         val p = sp(ctx)
         return Triple(
