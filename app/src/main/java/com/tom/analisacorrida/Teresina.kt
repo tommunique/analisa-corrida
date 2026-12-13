@@ -19,7 +19,7 @@ object Teresina {
         "Acarape", "Aeroporto", "Água Mineral", "Alto Alegre", "Angélica", "Angelim", "Angelim Sul",
         "Areias", "Aroeiras", "Árvores Verdes", "Beira Rio", "Bela Vista", "Bom Jesus", "Bom Princípio",
         "Brasilar", "Buenos Aires", "Cabral", "Campestre", "Catarina", "Centro", "Chapadinha",
-        "Cidade Jardim", "Cidade Nova", "Colorado", "Comprida", "Cristo Rei", "Cuídos",
+        "Cidade Industrial", "Cidade Jardim", "Cidade Nova", "Colorado", "Comprida", "Cristo Rei", "Cuídos",
         "Distrito Industrial", "Embrapa", "Esplanada", "Extrema", "Fátima", "Frei Serafim", "Gurupi",
         "Horto", "Ilhotas", "Ininga", "Itaperu", "Itararé", "Jacinta Andrade", "Jóquei", "Livramento",
         "Lourival Parente", "Macaúba", "Mafrense", "Mafuá", "Marquês", "Matadouro", "Matinha",
