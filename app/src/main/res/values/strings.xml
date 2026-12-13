@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Analisa Corrida</string>
+    <string name="acc_desc">Lê o valor, o tempo e a distância das ofertas de corrida no app Uber Driver e mostra por cima da tela se a corrida vale a pena (R$/km, R$/hora, lucro líquido e distância até o passageiro). Nada é enviado para a internet: tudo fica no seu celular.</string>
+</resources>
